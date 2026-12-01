@@ -7,10 +7,18 @@ import { locales, localizedPath, messages, type Locale } from '@/lib/i18n'
 
 export function generateStaticParams() { return locales.map((locale) => ({ locale })) }
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
- const { locale } = await params
- return locale === 'id'
-  ? { title: { default: 'AVATAR — Lokakarya Sistem Independen', template: '%s | AVATAR' }, description: 'Kami membangun jaringan, server, perangkat lunak, otomasi, dan hal-hal unik di antaranya.' }
-  : { title: { default: 'AVATAR — Independent Systems Workshop', template: '%s | AVATAR' }, description: 'We build the stuff that makes the stuff work. Networks, servers, software, automation—and the weird bits in between.' }
+ const { locale: rawLocale } = await params
+ const locale = rawLocale === 'id' ? 'id' : 'en'
+ const title = locale === 'id' ? 'AVATAR — Lokakarya Sistem Independen' : 'AVATAR — Independent Systems Workshop'
+ const description = locale === 'id'
+  ? 'Kami membangun jaringan, server, perangkat lunak, otomasi, dan hal-hal unik di antaranya.'
+  : 'We build the stuff that makes the stuff work. Networks, servers, software, automation—and the weird bits in between.'
+ return {
+  title: { default: title, template: '%s | AVATAR' }, description,
+  alternates: { canonical: `/${locale}`, languages: { en: '/en', id: '/id', 'x-default': '/en' } },
+  openGraph: { title, description, url: `/${locale}`, locale: locale === 'id' ? 'id_ID' : 'en_US', alternateLocale: locale === 'id' ? ['en_US'] : ['id_ID'], siteName: 'AVATAR', type: 'website' },
+  twitter: { card: 'summary', title, description },
+ }
 }
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

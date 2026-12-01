@@ -10,7 +10,22 @@ const pageTitles: Record<string, Record<Locale, string>> = {
  products:{en:'Products — AVATAR',id:'Produk — AVATAR'}, 'products/radar':{en:'RADAR — Network Analytics — AVATAR',id:'RADAR — Analitik Jaringan — AVATAR'}, services:{en:'Services — AVATAR',id:'Layanan — AVATAR'}, 'services/connect':{en:'CONNECT — AVATAR',id:'CONNECT — AVATAR'}, 'services/host':{en:'HOST — AVATAR',id:'HOST — AVATAR'}, 'services/build':{en:'BUILD — AVATAR',id:'BUILD — AVATAR'}, 'services/run':{en:'RUN — AVATAR',id:'RUN — AVATAR'}, workshop:{en:'Workshop — AVATAR',id:'Lokakarya — AVATAR'}, about:{en:'About — AVATAR',id:'Tentang — AVATAR'}, contact:{en:'Contact — AVATAR',id:'Kontak — AVATAR'}, 'brand-studies':{en:'Brand Studies — AVATAR',id:'Studi Identitas — AVATAR'},
 }
 export function generateStaticParams(){ return ['en','id'].flatMap(locale => routes.map(path => ({locale,slug:path.split('/')}))) }
-export async function generateMetadata({params}:{params:Promise<{locale:string;slug:string[]}>}):Promise<Metadata>{const {locale:raw,slug}=await params;const locale=(raw==='id'?'id':'en') as Locale;return {title:pageTitles[slug.join('/')]?.[locale]||'AVATAR — Independent Systems Workshop',description:locale==='id'?'Lokakarya sistem independen. Jaringan, server, perangkat lunak, otomasi, dan hal-hal unik di antaranya.':'Independent systems workshop. Networks, servers, software, automation—and all the weird bits in between.'}}
+export async function generateMetadata({params}:{params:Promise<{locale:string;slug:string[]}>}):Promise<Metadata>{
+ const {locale:raw,slug}=await params
+ const locale=(raw==='id'?'id':'en') as Locale
+ const path=slug.join('/')
+ const title=pageTitles[path]?.[locale]||(locale==='id'?'AVATAR — Lokakarya Sistem Independen':'AVATAR — Independent Systems Workshop')
+ const description=locale==='id'
+  ? 'Jelajahi layanan dan produk AVATAR: jaringan, server, perangkat lunak, otomasi, dan dukungan sistem yang praktis.'
+  : 'Explore AVATAR services and products: networking, servers, software, automation, and practical systems support.'
+ const canonical=`/${locale}/${path}`
+ return {
+  title, description,
+  alternates:{canonical,languages:{en:`/en/${path}`,id:`/id/${path}`,'x-default':`/en/${path}`}},
+  openGraph:{title,description,url:canonical,locale:locale==='id'?'id_ID':'en_US',alternateLocale:locale==='id'?['en_US']:['id_ID'],siteName:'AVATAR',type:'website'},
+  twitter:{card:'summary',title,description},
+ }
+}
 
 export default async function ContentPage({params}:{params:Promise<{locale:string;slug:string[]}>}) {
  const {locale:rawLocale,slug}=await params
