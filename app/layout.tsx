@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import { cookies, headers } from 'next/headers'
 import './globals.css'
 
 import { SiteFooter, SiteHeader } from '@/components/site-shell'
@@ -12,18 +13,24 @@ export const metadata: Metadata = {
   icons: { icon: '/brand/favicon.svg', apple: '/brand/avatar-icon.svg' },
 }
 
-export const viewport: Viewport = {
-  colorScheme: 'light',
-  themeColor: '#eae7dd',
+export async function generateViewport(): Promise<Viewport> {
+  const cookieStore = await cookies()
+  return {
+    colorScheme: 'light dark',
+    themeColor: cookieStore.get('avatar_theme')?.value === 'dark' ? '#171916' : '#eae7dd',
+  }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const [requestHeaders, cookieStore] = await Promise.all([headers(), cookies()])
+  const locale = requestHeaders.get('x-app-locale') === 'id' ? 'id' : 'en'
+  const theme = cookieStore.get('avatar_theme')?.value === 'dark' ? 'dark' : 'light'
   return (
-    <html lang="en">
+    <html lang={locale} data-theme={theme}>
       <body className="antialiased">
         <SiteHeader />
         {children}
